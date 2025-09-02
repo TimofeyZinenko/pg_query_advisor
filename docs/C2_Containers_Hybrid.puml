@@ -1,0 +1,24 @@
+@startuml C2_Containers_Hybrid
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+HIDE_STEREOTYPE()
+
+title PG Query Advisor: Архитектура Контейнеров (Гибрид Python + Rust)
+
+Person_Ext(developer, "Разработчик", "Пишет и оптимизирует SQL")
+SystemDb_Ext(postgres, "PostgreSQL Database", "База данных для анализа")
+
+System_Boundary(advisor_boundary, "PG Query Advisor") {
+    Container(python_app, "CLI Приложение (Оркестратор)", "Python", "Точка входа, CLI, взаимодействие с БД и ML")
+    Container(rust_core, "Ядро Анализа", "Rust", "Высокопроизводительный парсинг, анализ плана и применение правил. Компилируется в .so/.dll")
+    ContainerDb(ml_model, "ML Модель", "XGBoost/Joblib file", "Хранит обученную модель для предсказания ресурсоемкости")
+}
+
+Rel(developer, python_app, "Использует через командную строку")
+
+Rel_R(python_app, postgres, "Подключается и выполняет EXPLAIN", "psycopg2")
+Rel(python_app, ml_model, "Загружает и использует для предсказаний", "joblib/xgboost")
+
+Rel_L(python_app, rust_core, "Вызывает функции анализа", "FFI (PyO3)")
+
+@enduml

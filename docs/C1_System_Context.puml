@@ -1,0 +1,19 @@
+@startuml C1_System_Context
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+HIDE_STEREOTYPE()
+
+Person_Ext(developer, "Разработчик", "Пишет и оптимизирует SQL-запросы")
+System_Ext(ci_cd, "CI/CD Pipeline", "Автоматизированная система сборки и развертывания")
+SystemDb_Ext(postgres, "PostgreSQL Database", "База данных для анализа")
+
+
+System(advisor, "PG Query Advisor", "Инструмент для анализа и оптимизации SQL-запросов")
+
+
+Rel_R(developer, advisor, "Использует для анализа и получения рекомендаций")
+Rel(ci_cd, advisor, "Запускает для автоматической проверки запросов в Pull Request'ах")
+
+Rel(advisor, postgres, "Получает план выполнения (EXPLAIN) и метаданные", "Read-Only SQL")
+
+@enduml

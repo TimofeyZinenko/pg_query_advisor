@@ -1,0 +1,25 @@
+@startuml C3_Components_Hybrid
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+HIDE_STEREOTYPE()
+
+title PG Query Advisor: Компоненты (Гибрид Python + Rust)
+
+Container_Boundary(python_app_boundary, "Приложение") {
+    Component(main, "main.py (CLI Handler)", "Python, Click", "Принимает аргументы и оркестрирует вызовы других компонентов.")
+    Component(connector, "connector.py (DB Connector)", "Python, psycopg2", "Подключается к БД и выполняет EXPLAIN.")
+    Component(predictor, "predictor.py (ML Predictor)", "Python, xgboost/joblib", "Загружает ML-модель и выполняет предсказание.")
+    Component(reporter, "reporter.py (Report Generator)", "Python", "Форматирует итоговый отчет.")
+    Component(core_bridge, "FFI Bridge", "Python, PyO3", "Тонкий слой-адаптер для вызова функций из скомпилированной Rust-библиотеки.")
+    Component(rust_core, "Ядро Анализа (pg_advisor_core)", "Rust Library (.so/.dll)", "Выполняет парсинг SQL, анализ плана, векторизацию и генерацию рекомендаций.")
+}
+
+Rel_L(main, connector, "Использует для получения плана")
+Rel(main, core_bridge, "Передает SQL и план для анализа в ядро")
+Rel_U(main, predictor, "Передает вектор признаков (полученный из ядра) для предсказания")
+Rel_R(main, reporter, "Передает все результаты для форматирования")
+
+Rel(core_bridge, rust_core, "Вызывает нативные функции анализа", "FFI")
+
+@enduml

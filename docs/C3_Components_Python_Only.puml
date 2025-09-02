@@ -1,0 +1,27 @@
+@startuml C3_Components_Python_Only
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+HIDE_STEREOTYPE()
+
+title PG Query Advisor: Компоненты (Python)
+
+Container_Boundary(python_app_boundary, "CLI Приложение (Python)") {
+    Component(main, "main.py (CLI Handler)", "Python, Click", "Принимает аргументы, управляет потоком анализа и вызывает другие компоненты.") 
+    Component(parser, "parser.py (Static Analyzer)", "Python, pglast", "Выполняет статический анализ SQL-кода на 'анти-паттерны'.")
+    Component(explain, "explain.py (DB Connector)", "Python, psycopg2", "Подключается к БД, выполняет EXPLAIN (FORMAT JSON) и собирает метаданные.")
+    Component(recommender, "recommender.py (Analysis Engine)", "Python", "Основное ядро. Анализирует дерево плана, применяет эвристики, генерирует рекомендации и вектор признаков для ML.")
+    Component(predictor, "predictor.py (ML Predictor)", "Python, xgboost/joblib", "Загружает обученную модель и выполняет предсказание ресурсоемкости.")
+    Component(reporter, "reporter.py (Report Generator)", "Python", "Форматирует собранные данные в человекочитаемый или JSON отчет.")
+}
+
+Lay_D(reporter, recommender)
+Lay_D(parser, explain)
+
+Rel_L(main, parser, "Вызывает для статического анализа")
+Rel(main, explain, "Вызывает для получения плана")
+Rel(main, recommender, "Передает план для анализа и генерации рекомендаций")
+Rel_U(main, predictor, "Передает вектор признаков для предсказания")
+Rel_R(main, reporter, "Передает все результаты для форматирования")
+
+@enduml
